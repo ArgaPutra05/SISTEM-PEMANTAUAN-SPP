@@ -4,11 +4,28 @@
  * Sistem Pemantauan SPP Siswa PAUD Ceria
  */
 
-$host = 'localhost';
-$user = 'root';
-$pass = '';
-$dbname = 'spp_paud';
-$charset = 'utf8mb4';
+// Helper function to load .env file if present
+$env_path = __DIR__ . '/../.env';
+if (file_exists($env_path)) {
+    $lines = file($env_path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if (empty($line) || strpos($line, '#') === 0) continue;
+        if (strpos($line, '=') !== false) {
+            list($key, $val) = explode('=', $line, 2);
+            $key = trim($key);
+            $val = trim($val, " \t\n\r\0\x0B\"'");
+            putenv("$key=$val");
+            $_ENV[$key] = $val;
+        }
+    }
+}
+
+$host    = getenv('DB_HOST') !== false ? getenv('DB_HOST') : 'localhost';
+$user    = getenv('DB_USER') !== false ? getenv('DB_USER') : 'root';
+$pass    = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$dbname  = getenv('DB_NAME') !== false ? getenv('DB_NAME') : 'spp_paud';
+$charset = getenv('DB_CHARSET') !== false ? getenv('DB_CHARSET') : 'utf8mb4';
 
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
